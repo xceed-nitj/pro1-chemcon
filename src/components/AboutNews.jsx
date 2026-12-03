@@ -5,6 +5,18 @@ import axios from "axios";
 import getEnvironment from "../getenvironment";
 
 
+/**
+ * The address an announcement's `link` should open, or null when it has none.
+ * Addresses typed without a scheme ("www.site.in/brochure.pdf") get https://,
+ * otherwise the browser would treat them as a page inside this site.
+ */
+export function externalLink(link) {
+  const value = String(link || "").trim();
+  if (!value) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.startsWith("//") || value.startsWith("/")) return value;
+  return `https://${value}`;
+}
+
 function AboutNews(props) {
    const [apiUrl, setApiUrl] = useState(null);
     useEffect(() => {
@@ -82,9 +94,14 @@ function AboutNews(props) {
           // className="flex flex-col  animate-wiggle"
           >
 
-            {newsData.map((item) => (
-              <Link key={item._id} target="_blank" rel="noopener noreferrer"
-                to={item.link !== "" ? item.link : `/news/${item._id}`}  >
+            {newsData.map((item) => {
+              // An announcement with a link (e.g. a PDF) opens that file
+              // directly in a new tab; one without opens its own news page.
+              const href = externalLink(item.link);
+              const Wrapper = href ? "a" : Link;
+              const target = href ? { href } : { to: `/news/${item._id}` };
+              return (
+              <Wrapper key={item._id} target="_blank" rel="noopener noreferrer" {...target}>
 
                 {!item.hidden && <div className="relative p-4 my-4 rounded-xl hover:shadow-md hover:shadow-accent-600/50 bg-white space-y-4 border-solid border-2 border-amber-400">
                   <div className="w-2 h-2 animate-ping bg-accent-600 absolute -left-1 -top-1 rounded-full"></div>
@@ -107,8 +124,9 @@ function AboutNews(props) {
                   </p>
                 </div>
                 }
-              </Link>
-            ))}
+              </Wrapper>
+              );
+            })}
 
 
 

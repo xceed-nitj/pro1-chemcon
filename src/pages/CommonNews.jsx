@@ -5,6 +5,7 @@ import SecNavbar from '../components/SecNavbar';
 import { useParams } from 'react-router-dom';
 import getEnvironment from '../getenvironment';
 import axios from 'axios';
+import { externalLink } from '../components/AboutNews';
 function CommonNews() {
      const [apiUrl, setApiUrl] = useState(null);
     useEffect(() => {
@@ -22,6 +23,13 @@ function CommonNews() {
             withCredentials: true
         })
             .then(res => {
+                // An announcement that points at a file (e.g. a PDF) has no page
+                // of its own: send anyone who lands here straight to the file.
+                const href = externalLink(res.data?.link);
+                if (href) {
+                    window.location.replace(href);
+                    return;
+                }
                 setData(res.data);
                 console.log(res.data);
             })
